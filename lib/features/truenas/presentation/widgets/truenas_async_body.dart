@@ -26,7 +26,7 @@ import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 /// in. Every other service in the app answered the same condition with an
 /// invitation to Settings.
 ///
-/// Nineteen of those call sites read a provider that can be the first to
+/// Twenty of those call sites read a provider that can be the first to
 /// discover the connection is gone, and come through here. The four that do not
 /// (a dataset's snapshots, an instance's devices, the two interface lists) sit
 /// *inside* a body this widget already resolved, so their sibling provider

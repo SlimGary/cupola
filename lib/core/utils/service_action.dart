@@ -151,6 +151,7 @@ void Function(void Function(BuildContext at) show) outcomeSayer(
 /// than a timeout (408) or too many requests (429), both of which pass.
 /// Sending it again gets the same answer.
 bool _refusedAsMade(Object error) => switch (error) {
+  _ when isServiceRefusal(error) => true,
   DioException(response: Response(:final statusCode?)) =>
     statusCode >= 400 &&
         statusCode < 500 &&

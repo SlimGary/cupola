@@ -122,6 +122,10 @@ import 'package:cupola/features/sabnzbd/presentation/sabnzbd_tab_screens.dart';
 import 'package:cupola/features/npm/presentation/npm_advanced_config_screen.dart';
 import 'package:cupola/features/npm/presentation/npm_overview_screen.dart';
 import 'package:cupola/features/npm/presentation/npm_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_overview_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_screen.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
+import 'package:cupola/features/deluge/presentation/deluge_torrent_detail_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_overview_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_tab_screens.dart';
@@ -1301,7 +1305,7 @@ RouteBase _sabnzbdRoutes() => _serviceRoutes(
 
 /// NZBGet. Like Transmission and SABnzbd it needs no compatibility tail: a
 /// group is an expanding row, never a pushed page. Its six tabs are the widest
-/// bar of the four clients because the daemon keeps feeds and a log as
+/// bar of the five clients because the daemon keeps feeds and a log as
 /// first-class things the others do not have, and because its Servers view (the
 /// `config` document) sits beside SABnzbd's.
 ///
@@ -1448,6 +1452,33 @@ RouteBase _transmissionRoutes() => _serviceRoutes(
         (state) => TransmissionTorrentDetailScreen(
           id: state.pathParameters['hash'] ?? '',
         ),
+      ),
+    ],
+  },
+);
+
+/// Deluge, with Transmission's bar and its torrent page inside the Queue
+/// branch.
+RouteBase _delugeRoutes() => _serviceRoutes(
+  ServiceKey.deluge,
+  roots: {
+    ServiceTab.overview: (state) =>
+        const DelugeOverviewScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.queue: (state) => const DelugeScreen(
+      showAppBar: false,
+      topPadding: _serviceTabTopPadding,
+    ),
+    ServiceTab.labels: (state) =>
+        const DelugeLabelsScreen(topPadding: _serviceTabTopPadding),
+    ServiceTab.session: (state) =>
+        const DelugeSessionScreen(topPadding: _serviceTabTopPadding),
+  },
+  inside: {
+    ServiceTab.queue: [
+      _page(
+        'torrent/:hash',
+        (state) =>
+            DelugeTorrentDetailScreen(hash: state.pathParameters['hash'] ?? ''),
       ),
     ],
   },
@@ -2165,6 +2196,7 @@ RouteBase _branchRootFor(NavTab tab) => switch (tab) {
       _nzbgetRoutes(),
       _unraidRoutes(),
       _transmissionRoutes(),
+      _delugeRoutes(),
       _npmRoutes(),
       _streamRoutes(ServiceKey.jellyfin),
       _streamRoutes(ServiceKey.plex),

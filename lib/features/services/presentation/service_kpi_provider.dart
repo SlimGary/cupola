@@ -16,6 +16,8 @@ import 'package:cupola/core/utils/dot_separator.dart';
 import 'package:cupola/core/utils/duration_format.dart';
 import 'package:cupola/core/utils/percent_format.dart';
 import 'package:cupola/core/utils/string_utils.dart';
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/settings/domain/connection_presentation.dart';
 import 'package:cupola/features/bazarr/presentation/bazarr_provider.dart';
 import 'package:cupola/features/bazarr/domain/models/bazarr_models.dart';
@@ -128,6 +130,8 @@ final serviceKpiProvider = FutureProvider.autoDispose
           return _unraidKpis(ref);
         case ServiceKey.transmission:
           return _transmissionKpis(ref);
+        case ServiceKey.deluge:
+          return _delugeKpis(ref);
         case ServiceKey.nginxProxyManager:
           return _npmKpis(ref);
         case ServiceKey.tracearr:
@@ -224,6 +228,7 @@ List<ProviderOrFamily> serviceKpiSources(ServiceKey service) =>
         transmissionStatsProvider,
         transmissionTorrentsProvider,
       ],
+      ServiceKey.deluge => [delugeStatsProvider, delugeTorrentsProvider],
       ServiceKey.nginxProxyManager => [
         npmProxyHostsProvider,
         npmCertificatesProvider,
@@ -333,6 +338,7 @@ final serviceKpiForProvider = FutureProvider.autoDispose
           ref,
           key.instanceId,
         ),
+        ServiceKey.deluge => await _delugeKpisFor(ref, key.instanceId),
         ServiceKey.nginxProxyManager => await _npmKpisFor(ref, key.instanceId),
         ServiceKey.jellyfin || ServiceKey.emby => await _mediaBrowserKpisFor(
           ref,
@@ -1924,6 +1930,72 @@ List<ServiceKpi> _transmissionKpisFrom(
     // qBittorrent's rail carries the same figure in the same place: a seedbox
     // that is doing exactly what it was asked to looks idle on a rail that
     // counts only what is downloading.
+    ServiceKpi(
+      label: 'Seeding',
+      value: formatCount(seeding),
+      icon: Icons.upload_rounded,
+    ),
+    ServiceKpi(
+      label: 'Downloading',
+      value: formatCount(downloading),
+      icon: Icons.download_rounded,
+    ),
+    ServiceKpi(
+      label: StateWord.stuck.label,
+      value: formatCount(stalled),
+      icon: Icons.report_gmailerrorred_rounded,
+      tone: _faultIf(stalled > 0),
+    ),
+  ];
+}
+
+/// Deluge's rail: Transmission's six figures, in its order.
+Future<List<ServiceKpi>> _delugeKpis(Ref ref) async {
+  final (stats, torrents) = await (
+    ref.watch(delugeStatsProvider.future),
+    ref.watch(delugeTorrentsProvider.future),
+  ).wait;
+  return _delugeKpisFrom(stats, torrents);
+}
+
+Future<List<ServiceKpi>> _delugeKpisFor(Ref ref, String instanceId) async {
+  final client = ref.watch(delugeClientForProvider(instanceId));
+  final (stats, torrents) = await (client.stats(), client.torrents()).wait;
+  return _delugeKpisFrom(stats, torrents);
+}
+
+List<ServiceKpi> _delugeKpisFrom(
+  DelugeStats stats,
+  List<DelugeTorrent> torrents,
+) {
+  // Deluge counts no active torrents of its own: the ones moving bytes, either
+  // way.
+  final active = torrents
+      .where((t) => t.downloadRate > 0 || t.uploadRate > 0)
+      .length;
+  final downloading = torrents.where((t) => t.isIncoming).length;
+  final seeding = torrents
+      .where((t) => t.status == DelugeStatus.seeding)
+      .length;
+  final stalled = torrents.where((t) => t.warning != null).length;
+
+  return [
+    ServiceKpi(
+      label: 'Download',
+      value: stats.downloadSpeedLabel,
+      icon: Icons.south_rounded,
+      tone: _activityIf(stats.downloadSpeed > 0),
+    ),
+    ServiceKpi(
+      label: 'Upload',
+      value: stats.uploadSpeedLabel,
+      icon: Icons.north_rounded,
+    ),
+    ServiceKpi(
+      label: 'Active',
+      value: formatCount(active),
+      icon: Icons.bolt_rounded,
+    ),
     ServiceKpi(
       label: 'Seeding',
       value: formatCount(seeding),

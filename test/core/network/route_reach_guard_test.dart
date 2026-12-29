@@ -175,7 +175,8 @@ final _reads = <({String name, RegExp pattern})>[
     name: 'projection',
     pattern: RegExp(
       r'(?<!\bthis)\.(?:seerr|radarr|sonarr|lidarr|readarr|prowlarr|bazarr|'
-      r'qbittorrent|transmission|sabnzbd|nzbget|npm|truenas|dockge|unraid|'
+      r'qbittorrent|transmission|deluge|sabnzbd|nzbget|npm|truenas|dockge|'
+      r'unraid|'
       r'jellyfin|plex)Url\b',
     ),
   ),

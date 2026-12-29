@@ -73,6 +73,7 @@ final _activityServices = [
   ServiceKey.readarr,
   ServiceKey.qbittorrent,
   ServiceKey.transmission,
+  ServiceKey.deluge,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
   ServiceKey.seerr,

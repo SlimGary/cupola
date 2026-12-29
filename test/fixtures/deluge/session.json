@@ -1,0 +1,14 @@
+{
+ "result": {
+  "payload_download_rate": 34113800.0,
+  "payload_upload_rate": 0.0,
+  "total_payload_download": 196875852,
+  "total_payload_upload": 0,
+  "num_peers": 14,
+  "peer.num_peers_connected": 14,
+  "dht.dht_nodes": 280,
+  "net.has_incoming_connections": 1
+ },
+ "error": null,
+ "id": 1
+}

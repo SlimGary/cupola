@@ -7,6 +7,7 @@ import 'package:cupola/core/api/api_client.dart';
 import 'package:cupola/core/network/connection_failure.dart';
 import 'package:cupola/core/network/host_reach.dart';
 import 'package:cupola/core/status/silence_clock.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/dockge/data/dockge_client.dart';
 import 'package:cupola/features/emby/data/emby_client.dart';
 import 'package:cupola/features/jellyfin/data/jellyfin_client.dart';
@@ -646,6 +647,20 @@ Future<String?> _loadVersion(
     return _versionOrNull(
       client.version,
       timeout: const Duration(seconds: 8),
+      close: () {},
+    );
+  }
+
+  if (service == ServiceKey.deluge) {
+    // The connection's own client, for both of Transmission's reasons: its
+    // signed-in session, and a refused password asked once rather than on
+    // every tick.
+    final client = ref.watch(delugeClientForProvider(instance.id));
+    // A cold client signs in first, and a Web UI that was just restarted has
+    // its daemon to connect to besides.
+    return _versionOrNull(
+      client.version,
+      timeout: const Duration(seconds: 10),
       close: () {},
     );
   }

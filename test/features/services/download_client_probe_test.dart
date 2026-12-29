@@ -1,4 +1,4 @@
-/// The status probe of SABnzbd, NZBGet and Transmission reads the
+/// The status probe of SABnzbd, NZBGet, Deluge and Transmission reads the
 /// connection's own client.
 ///
 /// Their Queue pages ask the probe again every three seconds, and it used to
@@ -21,11 +21,12 @@ import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/data/connection_reach_provider.dart';
 import 'package:cupola/features/settings/domain/connection_address.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 
 import '../../test_helpers/profiles/profiles.dart';
 
-/// One of the three, with how to reach its connection's client.
+/// One of the four, with how to reach its connection's client.
 class _Client {
   const _Client(this.service, this.id, this.profile, this.clientOf);
 
@@ -51,6 +52,12 @@ final _clients = [
     'nzbget',
     Profiles.p1.withConnection(WorldConnections.nzbget),
     (c) => c.read(nzbgetClientForProvider('nzbget')),
+  ),
+  _Client(
+    ServiceKey.deluge,
+    WorldIds.deluge,
+    Profiles.p1.withConnection(WorldConnections.deluge),
+    (c) => c.read(delugeClientForProvider(WorldIds.deluge)),
   ),
   _Client(
     ServiceKey.transmission,
@@ -194,6 +201,37 @@ void main() {
       expect(harness.network.requestsTo(c.id), hasLength(1 + 5));
     },
   );
+
+  group('Deluge\'s probe', () {
+    final c = _clients.singleWhere((c) => c.service == ServiceKey.deluge);
+    int signIns(ProfileHarness harness) => harness.network
+        .requestsTo(c.id)
+        .where((request) => (request.json as Map?)?['method'] == 'auth.login')
+        .length;
+
+    test('signs in once, not per tick', () async {
+      final harness = await ProfileHarness.start(c.profile);
+      final container = harness.container();
+      await _probe(container, c);
+      for (var tick = 0; tick < 4; tick++) {
+        await _tick(container, c);
+      }
+      expect(signIns(harness), 1);
+    });
+
+    test('sends a wrong password once, not on every tick', () async {
+      final harness = await ProfileHarness.start(
+        c.profile.withBehaviour(c.id, ConnectionBehaviour.refusesKey),
+      );
+      final container = harness.container();
+      for (var tick = 0; tick < 4; tick++) {
+        final summary = await _tick(container, c);
+        expect(summary.failureReason, ServiceFailureReason.unauthorized);
+      }
+      expect(signIns(harness), 1);
+      expect(harness.network.requestsTo(c.id), hasLength(1));
+    });
+  });
 
   test(
     'a wrong Transmission password is sent once, not on every tick',

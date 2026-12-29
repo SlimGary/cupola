@@ -1,0 +1,8 @@
+{
+ "result": null,
+ "error": {
+  "message": "Failure: [Failure instance: Traceback (failure with no frames): <class 'deluge.error.AddTorrentError'>: Torrent already in session (08ada5a7a6183aae1e09d831df6748d566095a10).\n]",
+  "code": 4
+ },
+ "id": 1
+}

@@ -1,5 +1,5 @@
 /// What the registry, the router, the settings and the probes say of Tracearr:
-/// the nineteenth service, in the Stream band and not a media server, whose
+/// the last service of the registry, in the Stream band and not a media server, whose
 /// key is a bearer token and whose room has five tabs of its own.
 library;
 
@@ -46,8 +46,7 @@ void main() {
   group('the registry', () {
     const service = ServiceKey.tracearr;
 
-    test('is the nineteenth, in the Stream band, and not a media server', () {
-      expect(service.index, 18);
+    test('is the last, in the Stream band, and not a media server', () {
       expect(ServiceKey.values.last, service);
       expect(service.domain, ServiceDomain.stream);
       expect(service.isMediaServer, isFalse);

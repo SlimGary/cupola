@@ -130,6 +130,14 @@ KnockPlan? knockPlanOf(ServiceKey service, String url) => switch (service) {
               'Transmission',
             )),
   ),
+  // Deluge's own page names it in its title, as Dockge's does. Its `/json`
+  // takes a POST only, and refuses a GET without saying who it is.
+  ServiceKey.deluge => KnockPlan(
+    '/',
+    (answer) =>
+        answer.status == 200 &&
+        answer.body.toLowerCase().contains('<title>deluge'),
+  ),
   // NZBGet asks for its password in its own realm, or answers JSON-RPC.
   ServiceKey.nzbget => KnockPlan('/jsonrpc', (answer) {
     final realm = _header(answer, 'www-authenticate') ?? '';

@@ -8,13 +8,15 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cupola/core/status/media_status.dart';
+import 'package:cupola/features/deluge/domain/deluge_tone.dart';
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_overview_provider.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_overview_provider.dart';
 import 'package:cupola/features/transmission/domain/models/transmission_models.dart';
 import 'package:cupola/features/transmission/domain/transmission_tone.dart';
 
 void main() {
-  test('queued is blue in an arr, SABnzbd, NZBGet and Transmission', () {
+  test('queued is blue in an arr and in every download client', () {
     expect(
       const MediaStatusInfo(
         availability: MediaAvailability.missing,
@@ -24,6 +26,12 @@ void main() {
     );
     expect(sabnzbdStatusTone('Queued'), StatusTone.info);
     expect(NzbgetGroupState.queued.tone, StatusTone.info);
+    expect(
+      delugeTorrentTone(
+        DelugeTorrent.fromJson(const {'state': 'Queued'}, readAt: 0),
+      ),
+      StatusTone.info,
+    );
     for (final code in [1, 3, 5]) {
       expect(
         transmissionTorrentTone(

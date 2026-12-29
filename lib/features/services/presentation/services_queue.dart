@@ -10,6 +10,7 @@ import 'package:cupola/core/utils/arr_activity_display.dart';
 import 'package:cupola/core/utils/arr_model_helpers.dart';
 import 'package:cupola/core/utils/dynamic_map_utils.dart';
 import 'package:cupola/core/utils/episode_code.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/nzbget/presentation/nzbget_provider.dart';
 import 'package:cupola/features/readarr/presentation/readarr_provider.dart';
 import 'package:cupola/features/sabnzbd/data/sabnzbd_client.dart';
@@ -324,9 +325,11 @@ class ServiceQueueItem {
   bool get isMoving => isActive && !queued && !isIdle;
 
   /// Whether this row's client dates the last byte it received (qBittorrent,
-  /// Transmission), so that its own clock, not a flag, decides a stall.
+  /// Transmission, Deluge), so that its own clock, not a flag, decides a stall.
   bool get measuresIdle =>
-      service == ServiceKey.qbittorrent || service == ServiceKey.transmission;
+      service == ServiceKey.qbittorrent ||
+      service == ServiceKey.transmission ||
+      service == ServiceKey.deluge;
 }
 
 /// Everything currently transferring, across every configured source.
@@ -334,7 +337,7 @@ class ServiceQueueItem {
 /// This is the region the old dashboard put *last*, below three browse rails,
 /// while sourcing it from Radarr and Sonarr only: so the most time-sensitive
 /// thing on a control-room screen was both buried and mostly blind. It now covers
-/// the two arr services it always did, plus Lidarr and Readarr, plus the four
+/// the two arr services it always did, plus Lidarr and Readarr, plus the five
 /// download clients that actually move the bytes.
 ///
 /// Stalls are **not** filtered out here: they are in the list, flagged, because
@@ -497,6 +500,11 @@ List<Future<ServicesQueue>> _readDownloadClients(
       _readQueueSource(
         source,
         () => whole(_loadTransmissionQueueItems(ref, asked(source))),
+      ),
+    for (final source in watchMergeConnections(ref, ServiceKey.deluge))
+      _readQueueSource(
+        source,
+        () => whole(_loadDelugeQueueItems(ref, asked(source))),
       ),
     for (final source in watchMergeConnections(ref, ServiceKey.sabnzbd))
       _readQueueSource(
@@ -730,6 +738,15 @@ Future<List<UnnamedDownload>> _clientList(Ref ref, InstanceRef client) async {
           category: torrent.labels.firstOrNull,
         ),
     ],
+    ServiceKey.deluge => [
+      for (final torrent
+          in await ref.watch(delugeClientForProvider(id)).torrents())
+        (
+          id: torrent.hash,
+          name: torrent.name,
+          category: torrent.label.isEmpty ? null : torrent.label,
+        ),
+    ],
     ServiceKey.sabnzbd => [
       for (final slot
           in (await ref
@@ -751,7 +768,7 @@ Future<List<UnnamedDownload>> _clientList(Ref ref, InstanceRef client) async {
 /// of the clients answered.
 ///
 /// What a surface outside Home joins its \*arr records against
-/// ([joinDownloads]): Activity reads the same four clients, by the same rules
+/// ([joinDownloads]): Activity reads the same five clients, by the same rules
 /// (`download_client_faults.dart`), as In flight does. Read fresh, every
 /// connection through its own client: see [_readDownloadClients].
 Future<ServicesQueue> downloadClientQueues(Ref ref) async {
@@ -1115,6 +1132,76 @@ Future<List<ServiceQueueItem>> _loadTransmissionQueueItems(
   ];
 }
 
+/// Deluge's torrents, as in-flight items: the incoming ones, and any torrent
+/// reporting a fault. See [delugeInFlight] for the rule.
+Future<List<ServiceQueueItem>> _loadDelugeQueueItems(
+  Ref ref,
+  MergeConnection source,
+) async {
+  // As the other two: the lens's list is the one the Deluge page holds.
+  final torrents = source.isLens
+      ? await ref.read(delugeTorrentsProvider.future)
+      : await ref.watch(delugeClientForProvider(source.instanceId)).torrents();
+  final now = ref.watch(stallClockProvider)();
+  final read = [
+    for (final torrent in torrents)
+      if (delugeInFlight(torrent, now: now) case final reading?)
+        (torrent: torrent, reading: reading),
+  ];
+  final clientRate = read.fold<int>(
+    0,
+    (sum, row) => sum + row.torrent.downloadRate,
+  );
+
+  return [
+    for (final (:torrent, :reading) in read)
+      ServiceQueueItem(
+        service: ServiceKey.deluge,
+        id: torrent.hash,
+        title: torrent.name,
+        progress: torrent.progress,
+        // What it will weigh with its skipped files left out, and what is left
+        // of that: one pair, taken together or not at all.
+        doneBytes: torrent.totalWanted > 0
+            ? torrent.totalWanted - torrent.totalRemaining
+            : null,
+        totalBytes: torrent.totalWanted > 0 ? torrent.totalWanted : null,
+        // Zero is Deluge's "no estimate", never "arriving now".
+        etaSeconds: torrent.eta <= 0 ? null : torrent.eta,
+        clientLabel: serviceWithConnection(
+          ServiceKey.deluge,
+          source.name,
+          joiner: ' ',
+        ),
+        clientService: ServiceKey.deluge,
+        instanceId: source.instanceId,
+        clientInstanceId: source.instanceId,
+        clientRateBytesPerSecond: clientRate,
+        fault: reading.fault,
+        warning: reading.reason,
+        held: reading.held,
+        queued: reading.queued,
+        rateBytesPerSecond: torrent.downloadRate,
+        stalledSince: reading.fault == null
+            ? null
+            : idleSince(
+                lastActivity: torrent.lastDownloadDate,
+                added: torrent.addedDate,
+                started: torrent.startDate,
+              ),
+        // The trackers' own count of peers with the whole file, which is what
+        // tells a torrent worth asking for again from one nobody has.
+        swarmSeeds: torrent.totalSeeds < 0 ? null : torrent.totalSeeds,
+        detail: joinDisplayParts([
+          formatSpeed(torrent.downloadRate),
+          countedNoun(torrent.numSeeds + torrent.numPeers, 'peer', 'peers'),
+        ]),
+        route: ServiceRoutes.forService(ServiceKey.deluge),
+        category: torrent.label.isEmpty ? null : torrent.label,
+      ),
+  ];
+}
+
 /// qBittorrent's "no estimate" sentinel, in seconds (100 days).
 ///
 /// Printed literally it reads `100 d left`, which is not an estimate: it is the
@@ -1364,6 +1451,7 @@ Future<_QueueRead> _loadServiceQueueItems(
     ServiceKey.seerr ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
@@ -1727,6 +1815,7 @@ String? _queueTypeLabel(ServiceKey service) {
     ServiceKey.seerr ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||

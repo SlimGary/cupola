@@ -71,7 +71,7 @@ void main() {
       expect(find.text('Ubuntu 24.04 LTS'), findsOneWidget);
     });
 
-    // The rule this whole file now exists to hold: **one plate, four clients.**
+    // The rule this whole file now exists to hold: **one plate, five clients.**
     // qBittorrent carried a private second implementation of
     // `DownloadQueueTile`, the precise duplication that widget was written to
     // prevent; it had drifted into its own radius, its own padding and no

@@ -302,6 +302,7 @@ const String _safeAreaDashboard =
 /// none. A reason is true of the class's code: read it before copying one.
 const Map<String, String> _excused = {
   'BazarrOverviewScreen': _overviewPage,
+  'DelugeOverviewScreen': _overviewPage,
   'DockgeOverviewScreen': _overviewPage,
   'LidarrOverviewScreen': _overviewPage,
   'NpmOverviewScreen': _overviewPage,
@@ -317,6 +318,7 @@ const Map<String, String> _excused = {
   'TracearrOverviewScreen': _overviewPage,
   'TransmissionOverviewScreen': _overviewPage,
   'UnraidOverviewScreen': _overviewPage,
+  'DelugeScreen': _safeAreaDashboard,
   'NzbgetScreen': _safeAreaDashboard,
   'SabnzbdScreen': _safeAreaDashboard,
   'TransmissionScreen': _safeAreaDashboard,

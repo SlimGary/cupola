@@ -261,5 +261,7 @@ class WorldLife {
       );
 
   static bool _isTorrent(WorldDownload d) =>
-      d.client == 'qbittorrent' || d.client == 'transmission';
+      d.client == 'qbittorrent' ||
+      d.client == 'transmission' ||
+      d.client == 'deluge';
 }

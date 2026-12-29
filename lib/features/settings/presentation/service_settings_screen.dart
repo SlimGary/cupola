@@ -28,6 +28,7 @@ import 'package:cupola/core/widgets/failure_remedy.dart';
 import 'package:cupola/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:cupola/core/widgets/glass_app_bar.dart';
 import 'package:cupola/core/widgets/status_badge.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/qbittorrent/data/qbittorrent_client_provider.dart';
 import 'package:cupola/features/release_search/presentation/widgets/search_headroom_card.dart';
@@ -769,6 +770,11 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     if (service == ServiceKey.transmission) {
       ref.invalidate(transmissionClientProvider);
       ref.invalidate(transmissionClientForProvider);
+    }
+    // Deluge's client holds a refused password the same way.
+    if (service == ServiceKey.deluge) {
+      ref.invalidate(delugeClientProvider);
+      ref.invalidate(delugeClientForProvider);
     }
 
     // Offer to trust a self-signed certificate so the connection is
@@ -2422,14 +2428,21 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
     final credentialPath = service.credentialPath;
     return Semantics(
       label: service.credentialLabel,
-      hint: isPlex ? 'Enter a Plex device token' : 'Enter the API key',
+      hint: isPlex
+          ? 'Enter a Plex device token'
+          : 'Enter the ${service.credentialPhrase}',
       child: TextFormField(
         key: _credentialFieldKey,
         focusNode: _credentialFocus,
         controller: _apiKeyController,
         decoration: InputDecoration(
           labelText: service.credentialLabel,
-          hintText: isPlex ? 'X-Plex-Token' : 'Enter your API key',
+          hintText: switch (service) {
+            ServiceKey.plex => 'X-Plex-Token',
+            // Not "your password": the Web UI has one, for everybody.
+            ServiceKey.deluge => 'The password of the Web UI',
+            _ => 'Enter your API key',
+          },
           // Where the credential lives inside the service's own interface. Same
           // registry fact onboarding shows under the same field, so someone who
           // set this up once recognises the breadcrumb when they come back to fix
@@ -2461,8 +2474,8 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                 ),
                 onPressed: () => setState(() => _revealApiKey = !_revealApiKey),
                 tooltip: _revealApiKey
-                    ? 'Hide ${service.credentialLabel}'
-                    : 'Show ${service.credentialLabel}',
+                    ? 'Hide ${service.credentialPhrase}'
+                    : 'Show ${service.credentialPhrase}',
               ),
               IconButton(
                 icon: const Icon(
@@ -2470,7 +2483,7 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
                   size: DesignTokens.sizeIcon,
                 ),
                 onPressed: _copyApiKey,
-                tooltip: 'Copy ${service.credentialLabel}',
+                tooltip: 'Copy ${service.credentialPhrase}',
               ),
             ],
           ),
@@ -2539,7 +2552,11 @@ class _ServiceSettingsScreenState extends ConsumerState<ServiceSettingsScreen> {
   String? _validateApiKey(String? value) {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) {
-      return isPlex ? 'Plex token is required' : 'API Key is required';
+      return switch (service) {
+        ServiceKey.plex => 'Plex token is required',
+        ServiceKey.deluge => 'Password is required',
+        _ => 'API Key is required',
+      };
     }
 
     // A Plex JSON Web Token expires after seven days and can only be renewed by

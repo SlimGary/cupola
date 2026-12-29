@@ -30,6 +30,7 @@ abstract final class WorldHosts {
   static const truenas = 'https://nas.home.arpa';
   static const plex = 'http://nas.home.arpa:32400';
   static const transmission = 'http://nas.home.arpa:9091';
+  static const deluge = 'http://nas.home.arpa:8112';
 
   /// A second Jellyfin, at the cabin: in no profile, for a test that adds it
   /// with `ConfigProfile.withConnection`: two of a media server.
@@ -122,6 +123,7 @@ abstract final class WorldIds {
   static const emby = 'emby';
   static const tracearr = 'tracearr';
   static const transmission = 'transmission';
+  static const deluge = 'deluge';
   static const jellyfinCabin = 'jellyfin-cabin01';
   static const seerrCabin = 'seerr-cabin001';
   static const plexCabin = 'plex-cabin01';
@@ -866,7 +868,8 @@ enum DownloadState {
 /// One download of the world, as both the arr's queue and the client see it.
 ///
 /// [id] is the join: a qBittorrent hash (lower-case in qB, upper-case in the
-/// arr's `downloadId`), a SABnzbd `nzo_id`, a Transmission `hashString`.
+/// arr's `downloadId`), a SABnzbd `nzo_id`, a Transmission `hashString`, a
+/// Deluge hash.
 class WorldDownload {
   const WorldDownload({
     required this.id,
@@ -888,7 +891,8 @@ class WorldDownload {
   final String id;
   final String release;
 
-  /// `qbittorrent`, `sabnzbd` or `transmission`, a `ServiceKey` name.
+  /// `qbittorrent`, `sabnzbd`, `transmission` or `deluge`, a `ServiceKey`
+  /// name.
   final String client;
   final DownloadState state;
 
@@ -1073,6 +1077,30 @@ abstract final class WorldDownloads {
     onlyWithClient: true,
   );
 
+  /// What the demo's Deluge holds: two installer images added by hand, one
+  /// arriving and one given back, so no arr's queue names either.
+  static const debianDeluge = WorldDownload(
+    id: 'd4a3f6e7b8c9102a3b4c5d6e7f80912345678901',
+    release: 'debian-13.1.0-amd64-netinst.iso',
+    client: 'deluge',
+    state: DownloadState.downloading,
+    progress: 0.55,
+    size: 783 * _mb,
+    speed: 2 * _mb,
+    eta: Duration(minutes: 3),
+    onlyWithClient: true,
+  );
+
+  static const archDeluge = WorldDownload(
+    id: 'd4a3f6e7b8c9102a3b4c5d6e7f80912345678902',
+    release: 'archlinux-x86_64.iso',
+    client: 'deluge',
+    state: DownloadState.seeding,
+    progress: 1,
+    size: (1.4 * _gb) ~/ 1,
+    onlyWithClient: true,
+  );
+
   /// The 18 finished Sonarr grabs that need a manual import: 12 WEB upgrades
   /// whose names say their episode, 6 tapes whose names do not.
   static final List<WorldDownload> blockedImports = [
@@ -1127,6 +1155,8 @@ abstract final class WorldDownloads {
     tearsOfSteelSeeding,
     ubuntu,
     nightShiftTransmission,
+    debianDeluge,
+    archDeluge,
     ...blockedImports,
   ];
 

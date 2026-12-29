@@ -1,6 +1,6 @@
 /// The download clients are one family on Home.
 ///
-/// qBittorrent, Transmission, SABnzbd and NZBGet each feed Downloads, each
+/// qBittorrent, Transmission, Deluge, SABnzbd and NZBGet each feed Downloads, each
 /// add their rate to the line under its name, each raise their faults in
 /// Needs you and each are named under the module when they do not answer.
 library;
@@ -179,6 +179,97 @@ Finder _inDownloads(Finder matching) =>
     find.descendant(of: find.byType(HomeDownloadsModule), matching: matching);
 
 void main() {
+  group('Deluge', () {
+    const nightShift = WorldDownload(
+      id: 'd4a3f6e7b8c9102a3b4c5d6e7f80912345678911',
+      release: 'Night.Shift.S02E04.1080p.WEB',
+      client: 'deluge',
+      state: DownloadState.downloading,
+      progress: 0.4,
+      size: _gb,
+      arr: WorldIds.sonarr,
+      title: WorldTitles.nightShift,
+      season: 2,
+      episode: 4,
+      speed: 3 * _mb,
+      eta: Duration(minutes: 4),
+    );
+    const broken = WorldDownload(
+      id: 'd4a3f6e7b8c9102a3b4c5d6e7f80912345678912',
+      release: 'Big.Buck.Bunny.2008.2160p.Remux',
+      client: 'deluge',
+      state: DownloadState.failed,
+      progress: 0.3,
+      size: 12 * _gb,
+    );
+    final profile = Profiles.p4.withConnection(WorldConnections.deluge);
+
+    test('a Sonarr grab moving through Deluge takes its rate, time left and '
+        'client off the torrent, and is counted once', () async {
+      final container = await _start(profile.withDownloads([nightShift]));
+      final inFlight = await container.read(servicesInFlightProvider.future);
+
+      final item = inFlight.preview.singleWhere(
+        (item) => item.downloadId?.toLowerCase() == nightShift.id,
+      );
+      expect(item.service, ServiceKey.sonarr);
+      expect(item.clientService, ServiceKey.deluge);
+      expect(item.clientInstanceId, WorldIds.deluge);
+      expect(item.etaSeconds, 240);
+      // One more download than the same household without it: the arr row
+      // absorbed the torrent.
+      final before = await (await _start(
+        profile,
+      )).read(servicesInFlightProvider.future);
+      expect(inFlight.activeCount, before.activeCount + 1);
+      expect(inFlight.rateBytesPerSecond, before.rateBytesPerSecond! + 3 * _mb);
+      expect(
+        inFlight.coverage.answered.map((source) => source.service),
+        contains(ServiceKey.deluge),
+      );
+    });
+
+    test('dark, it is named under the region and the arr row stays', () async {
+      final container = await _start(
+        profile
+            .withDownloads([nightShift])
+            .withBehaviour(WorldIds.deluge, ConnectionBehaviour.didNotAnswer),
+      );
+      final inFlight = await container.read(servicesInFlightProvider.future);
+
+      expect(inFlight.coverage.failed.keys.map((source) => source.service), [
+        ServiceKey.deluge,
+      ]);
+      expect(coverageNote(inFlight.coverage), contains('Deluge'));
+      expect(
+        inFlight.preview.where(
+          (item) => item.downloadId?.toLowerCase() == nightShift.id,
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('a torrent in error is a decision in the daemon\'s words, opened in '
+        'Deluge', () async {
+      final container = await _start(profile.withDownloads([broken]));
+      final inFlight = await container.read(servicesInFlightProvider.future);
+      final fault = inFlight.faults.singleWhere((item) => item.id == broken.id);
+      expect(fault.service, ServiceKey.deluge);
+      expect(fault.fault, InFlightFault.failed);
+      expect(fault.warning, 'No such file or directory');
+
+      final decisions = await container.read(
+        dashboardDecisionSourceProvider(DecisionSource.queue).future,
+      );
+      final decision = decisions.decisions.singleWhere(
+        (d) => d.title == broken.release,
+      );
+      expect(decision.kind, DecisionKind.stalledDownload);
+      expect(decision.actionTarget, ServiceKey.deluge);
+      expect(decision.actionInstanceId, WorldIds.deluge);
+    });
+  });
+
   group('Transmission', () {
     test('P4: a Sonarr grab moving through Transmission takes its rate, time '
         'left and client off the torrent', () async {

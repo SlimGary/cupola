@@ -23,6 +23,9 @@ import 'package:cupola/features/sabnzbd/presentation/sabnzbd_actions.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/settings_model.dart';
+import 'package:cupola/features/deluge/data/deluge_client.dart';
+import 'package:cupola/features/deluge/presentation/deluge_actions.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
 import 'package:cupola/features/transmission/presentation/transmission_actions.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
@@ -38,6 +41,8 @@ class _FakeQbittorrent extends Fake implements QbittorrentService {}
 class _FakeSabnzbd extends Fake implements SabnzbdClient {}
 
 class _FakeTransmission extends Fake implements TransmissionClient {}
+
+class _FakeDeluge extends Fake implements DelugeClient {}
 
 typedef _Run =
     Future<bool> Function(
@@ -128,6 +133,19 @@ final _wrappers = <String, _Wrapper>{
         await body();
         return null;
       },
+      successMessage: 'Finished',
+      failureMessage: 'Could not finish',
+      invalidate: [stale],
+    ),
+    says: true,
+    rereadsOnFailure: true,
+  ),
+  'Deluge': (
+    overrides: [delugeClientProvider.overrideWith((ref) => _FakeDeluge())],
+    run: (context, ref, body, stale) => runDelugeAction(
+      context,
+      ref,
+      action: (_) => body(),
       successMessage: 'Finished',
       failureMessage: 'Could not finish',
       invalidate: [stale],

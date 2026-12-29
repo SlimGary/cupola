@@ -1,0 +1,33 @@
+{
+ "result": {
+  "tracker_status": "Announce OK",
+  "next_announce": 3,
+  "trackers": [
+   {
+    "url": "http://bttracker.debian.org:6969/announce",
+    "trackerid": "",
+    "tier": 0,
+    "fail_limit": 0,
+    "source": 1,
+    "verified": false,
+    "message": "",
+    "last_error": {
+     "value": 0,
+     "category": ""
+    },
+    "next_announce": null,
+    "min_announce": null,
+    "scrape_incomplete": 0,
+    "scrape_complete": 0,
+    "scrape_downloaded": 0,
+    "fails": 0,
+    "updating": false,
+    "start_sent": false,
+    "complete_sent": false,
+    "send_stats": false
+   }
+  ]
+ },
+ "error": null,
+ "id": 1
+}

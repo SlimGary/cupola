@@ -140,7 +140,7 @@ enum ServiceTab {
 
 /// The bar, per service, in the order it is drawn.
 ///
-/// Read off the nineteen service home boards. Three rules hold over the whole
+/// Read off the twenty service home boards. Three rules hold over the whole
 /// table and are asserted by its tests rather than left to review:
 ///
 ///  * every list starts with [ServiceTab.overview]: opening a service always
@@ -186,6 +186,12 @@ const Map<ServiceKey, List<ServiceTab>> serviceTabs = {
     ServiceTab.session,
   ],
   ServiceKey.transmission: [
+    ServiceTab.overview,
+    ServiceTab.queue,
+    ServiceTab.labels,
+    ServiceTab.session,
+  ],
+  ServiceKey.deluge: [
     ServiceTab.overview,
     ServiceTab.queue,
     ServiceTab.labels,

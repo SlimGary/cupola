@@ -394,6 +394,7 @@ typedef DownloadClientHandle = ({
 const _clients = {
   ServiceKey.qbittorrent,
   ServiceKey.transmission,
+  ServiceKey.deluge,
   ServiceKey.sabnzbd,
   ServiceKey.nzbget,
 };
@@ -408,7 +409,9 @@ DownloadClientHandle? downloadClientOf(ServiceQueueItem item) {
   // A torrent's hash in the case its client reads it; an \*arr records it
   // upper-cased.
   final id =
-      client == ServiceKey.qbittorrent || client == ServiceKey.transmission
+      client == ServiceKey.qbittorrent ||
+          client == ServiceKey.transmission ||
+          client == ServiceKey.deluge
       ? raw.toLowerCase()
       : raw;
   return (client: client, instanceId: instanceId, id: id);

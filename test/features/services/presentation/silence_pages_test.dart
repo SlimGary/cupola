@@ -20,6 +20,7 @@ import 'package:cupola/features/npm/presentation/npm_screen.dart';
 import 'package:cupola/features/sabnzbd/presentation/sabnzbd_screen.dart';
 import 'package:cupola/features/services/presentation/services_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/deluge/presentation/deluge_screen.dart';
 import 'package:cupola/features/transmission/presentation/transmission_screen.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
 
@@ -58,6 +59,14 @@ final _pages = <_Page>[
     profile: Profiles.p1.withConnection(WorldConnections.transmission),
     screen: () => const TransmissionScreen(),
     type: TransmissionScreen,
+  ),
+  (
+    name: 'Deluge',
+    service: ServiceKey.deluge,
+    id: WorldIds.deluge,
+    profile: Profiles.p1.withConnection(WorldConnections.deluge),
+    screen: () => const DelugeScreen(),
+    type: DelugeScreen,
   ),
   (
     name: 'Unraid',

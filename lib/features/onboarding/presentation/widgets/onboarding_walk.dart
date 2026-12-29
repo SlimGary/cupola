@@ -197,7 +197,7 @@ String connectLead(ServiceKey service) => switch (service) {
 String walkInstruction(ServiceKey service) => service.usesApiKey
     // The credential as the registry spells it: `API key` keeps the capitals
     // of its initialism, and `Plex token` its name.
-    ? 'Enter the address and the ${service.credentialLabel}, '
+    ? 'Enter the address and the ${service.credentialPhrase}, '
           'then test.'
     : 'Enter the address, then test.';
 
@@ -925,7 +925,9 @@ class _OnboardingWalkState extends State<OnboardingWalk> {
           focusNode: _credential,
           action: TextInputAction.done,
           onSubmitted: (_) => _submit(),
-          hint: 'Paste the ${service.credentialLabel}',
+          hint: service == ServiceKey.deluge
+              ? 'The password of the Web UI'
+              : 'Paste the ${service.credentialLabel}',
           // On the label row, not under the field. Under it, a Plex token
           // warning replaced the very breadcrumb that says where a better
           // token lives: the note slot is validation's, and this is not a

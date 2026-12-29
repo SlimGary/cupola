@@ -60,7 +60,7 @@ flutter test test/e2e/testlab_transport_e2e_test.dart \
   --tags e2e --run-skipped
 ~~~
 
-The docker harness covers all nineteen registry services, Emby (the free edition
+The docker harness covers every registry service but Deluge, Emby (the free edition
 of Emby Server 4.10, with no Premiere) and Tracearr included, and
 asserts a successful typed read, not merely that a container is running. Empty lists are valid
 data; a failed health, authentication or payload probe fails the test.

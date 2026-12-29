@@ -184,6 +184,21 @@ void main() {
       );
     });
 
+    test('Deluge: the page of its Web UI, which needs no password', () {
+      expect(
+        _answers(
+          ServiceKey.deluge,
+          _answer(200, '<html><head><title>Deluge WebUI 2.2.0</title></head>'),
+        ),
+        isTrue,
+      );
+      expect(
+        _answers(ServiceKey.deluge, _answer(200, '<title>Welcome</title>')),
+        isFalse,
+      );
+      expect(_answers(ServiceKey.deluge, _answer(502, 'Deluge')), isFalse);
+    });
+
     test('NZBGet: its own realm', () {
       expect(
         _answers(

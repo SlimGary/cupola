@@ -765,9 +765,9 @@ String _secretNoun(String credential) =>
 /// known.
 ///
 /// `describeFailure` resolves the service's own word from the registry: `key`,
-/// `token` for Plex, `sign-in` for the services that take a username and a
+/// `token` for Plex, `password` for Deluge, `sign-in` for the services that take a username and a
 /// password. A surface with no service to name (a figures rail, a bare error
-/// state) says `key`, which is what most of the nineteen take.
+/// state) says `key`, which is what most of the twenty take.
 const String kRefusedCredential = 'key';
 
 /// The word for a refused username and password, which takes a different
@@ -933,9 +933,13 @@ String? failureGroupHeadline(
   ServiceFailureReason.accessGateway => null,
 };
 
-/// A refused [credential] said of many connections: `keys`, `tokens` (Plex).
-String _pluralCredential(String credential) =>
-    credential == 'token' ? 'tokens' : 'keys';
+/// A refused [credential] said of many connections: `keys`, `tokens` (Plex),
+/// `passwords` (Deluge).
+String _pluralCredential(String credential) => switch (credential) {
+  'token' => 'tokens',
+  'password' => 'passwords',
+  _ => 'keys',
+};
 
 /// The verb that fixes this fault, when the fix is somewhere other than asking
 /// again: `Paste the key again`, `Check the address`. Null when `Retry` is the

@@ -79,6 +79,7 @@ void main() {
     final brand = RegExp(
       r'\bbrandAccent\b|DesignTokens\.colorService[A-Z]\w*|'
       r'AppColors\.(?:seerr|radarr|sonarr|lidarr|qbittorrent|transmission|'
+      r'deluge|'
       r'nginxProxyManager|bazarr|truenas|dockge|prowlarr|readarr|sabnzbd|'
       r'nzbget|unraid|jellyfin|plex|emby)\b',
     );

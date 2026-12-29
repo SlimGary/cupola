@@ -1,0 +1,8 @@
+{
+ "result": null,
+ "error": {
+  "message": "Failure: [Failure instance: Traceback (failure with no frames): <class 'deluge.error.WrappedException'>: Connection was refused by other side: 111: Connection refused.\nTraceback (most recent call last):\n  File \"/lsiopy/lib/python3.12/site-packages/deluge/core/rpcserver.py\", line 363, in on_fail\n    failure.raiseException()\n  File \"/lsiopy/lib/python3.12/site-packages/twisted/python/failure.py\", line 455, in raiseException\n    raise self.value.with_traceback(self.tb)\n  File \"/lsiopy/lib/python3.12/site-packages/twisted/internet/defer.py\", line 1831, in _inlineCallbacks\n    result = context.run(\n             ^^^^^^^^^^^^\n  File \"/lsiopy/lib/python3.12/site-packages/twisted/python/failure.py\", line 467, in throwExceptionIntoGenerator\n    return g.throw(self.value.with_traceback(self.tb))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/lsiopy/lib/python3.12/site-packages/deluge/core/core.py\", line 532, in add_torrent_url\n    filename = await download_file(\n               ^^^^^^^^^^^^^^^^^^^^\n  File \"/lsiopy/lib/python3.12/site-packages/twisted/internet/defer.py\", line 1172, in __iter__\n    yield self\ntwisted.internet.error.ConnectionRefusedError: Connection was refused by other side: 111: Connection refused.\n\n]",
+  "code": 4
+ },
+ "id": 1
+}

@@ -12,6 +12,7 @@ enum ServiceKey {
   lidarr,
   qbittorrent,
   transmission,
+  deluge,
   bazarr,
   truenas,
   dockge,
@@ -73,6 +74,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.readarr => ServiceDomain.media,
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.prowlarr ||
     ServiceKey.sabnzbd ||
     ServiceKey.nzbget => ServiceDomain.downloads,
@@ -111,6 +113,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr => 'Lidarr',
     ServiceKey.qbittorrent => 'qBittorrent',
     ServiceKey.transmission => 'Transmission',
+    ServiceKey.deluge => 'Deluge',
     ServiceKey.nginxProxyManager => 'Nginx Proxy Manager',
     ServiceKey.bazarr => 'Bazarr',
     ServiceKey.truenas => 'TrueNAS',
@@ -136,7 +139,9 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.bazarr => 'Subtitles',
     ServiceKey.readarr => 'Books\u00A0· no longer maintained upstream',
     ServiceKey.prowlarr => 'Indexers',
-    ServiceKey.qbittorrent || ServiceKey.transmission => 'Torrent client',
+    ServiceKey.qbittorrent ||
+    ServiceKey.transmission ||
+    ServiceKey.deluge => 'Torrent client',
     ServiceKey.sabnzbd || ServiceKey.nzbget => 'Usenet client',
     ServiceKey.jellyfin || ServiceKey.plex || ServiceKey.emby => 'Streaming',
     // It watches the media servers rather than serving media: the word is the
@@ -179,6 +184,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr => ServiceGlyphs.lidarr,
     ServiceKey.qbittorrent => ServiceGlyphs.qbittorrent,
     ServiceKey.transmission => ServiceGlyphs.transmission,
+    ServiceKey.deluge => ServiceGlyphs.deluge,
     ServiceKey.nginxProxyManager => ServiceGlyphs.nginxProxyManager,
     ServiceKey.bazarr => ServiceGlyphs.bazarr,
     ServiceKey.truenas => ServiceGlyphs.truenas,
@@ -225,6 +231,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr => AppColors.lidarr,
     ServiceKey.qbittorrent => AppColors.qbittorrent,
     ServiceKey.transmission => AppColors.transmission,
+    ServiceKey.deluge => AppColors.deluge,
     ServiceKey.nginxProxyManager => AppColors.nginxProxyManager,
     ServiceKey.bazarr => AppColors.bazarr,
     ServiceKey.truenas => AppColors.truenas,
@@ -242,6 +249,11 @@ extension ServiceKeyExtension on ServiceKey {
 
   /// Whether this service authenticates with a single API key rather than a
   /// username and password.
+  ///
+  /// True for anything that is **one secret and nothing beside it**, which is
+  /// what the forms and the storage need to know: Plex's token, and the
+  /// password of Deluge's Web UI, which has no usernames. What the secret is
+  /// called is [credentialLabel]'s and [credentialPhrase]'s.
   ///
   /// **The one place the app decides that.** Persistence, the settings form and
   /// the verifier all read this rather than re-deriving "is it one of these
@@ -265,6 +277,8 @@ extension ServiceKeyExtension on ServiceKey {
     // property of the server, not a shortcut taken here; see [setupNote]
     // for what it means for the user.
     ServiceKey.nginxProxyManager => false,
+    // `auth.login` takes a password and nothing else.
+    ServiceKey.deluge ||
     ServiceKey.seerr ||
     ServiceKey.radarr ||
     ServiceKey.sonarr ||
@@ -313,6 +327,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
@@ -345,6 +360,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||
@@ -408,6 +424,9 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.qbittorrent || ServiceKey.sabnzbd => 8080,
     ServiceKey.nzbget => 6789,
     ServiceKey.transmission => 9091,
+    // The Web UI's. The daemon's own (58846) speaks another protocol, which
+    // this app does not.
+    ServiceKey.deluge => 8112,
     // 81, not 80 or 443. Those two are the proxy *doing its job*: the
     // hostnames it fronts. The admin interface, which is the only thing
     // carrying an API, listens separately.
@@ -427,8 +446,17 @@ extension ServiceKeyExtension on ServiceKey {
   /// integration shipped; everything else keeps the wording the settings form
   /// already used, so moving the string into the registry changes where it lives
   /// and not what it says.
-  String get credentialLabel =>
-      this == ServiceKey.plex ? 'Plex token' : 'API key';
+  String get credentialLabel => switch (this) {
+    ServiceKey.plex => 'Plex token',
+    ServiceKey.deluge => 'Password',
+    _ => 'API key',
+  };
+
+  /// [credentialLabel] inside a sentence: `Paste the API key`, `Paste the
+  /// password`. An initialism and a name keep their capitals; a common noun
+  /// does not.
+  String get credentialPhrase =>
+      this == ServiceKey.deluge ? 'password' : credentialLabel;
 
   /// The header this service's own client carries the credential in, when it
   /// carries it in one: the header a custom access header of the same name
@@ -457,6 +485,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.dockge ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.nzbget ||
     ServiceKey.nginxProxyManager ||
     // Its key travels as `Authorization: Bearer`, which `ownHeaders` holds.
@@ -544,6 +573,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nzbget ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.dockge => false,
   };
 
@@ -555,6 +585,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.nginxProxyManager => 'account',
     // What Plex and the connection form call it.
     ServiceKey.plex => 'token',
+    ServiceKey.deluge => 'password',
     _ => 'key',
   };
 
@@ -584,6 +615,7 @@ extension ServiceKeyExtension on ServiceKey {
   String get credentialStorageSuffix => switch (this) {
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.nginxProxyManager ||
     ServiceKey.dockge ||
     ServiceKey.nzbget => 'password',
@@ -664,6 +696,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.dockge ||
     ServiceKey.nzbget ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.nginxProxyManager => null,
   };
 
@@ -734,6 +767,14 @@ extension ServiceKeyExtension on ServiceKey {
           'script it runs when a download finishes, treat it as a login to '
           'the machine itself, and do not reuse a password from anywhere '
           'else.',
+    // Three things a working Deluge can still be missing, in the order they
+    // stop a connection: the right one of its two ports, a Web UI that is
+    // switched on, and the plugin its labels come from.
+    ServiceKey.deluge =>
+      'Use the address and the password of the Deluge Web UI (port 8112 by '
+          'default), not the daemon behind it (port 58846). On a desktop '
+          'Deluge, turn the WebUi plugin on first. Needs Deluge 2.0 or newer; '
+          'labels also need its Label plugin.',
     // Says the uncomfortable thing plainly, because the user cannot choose
     // otherwise and deserves to know what they are handing over.
     ServiceKey.nginxProxyManager =>
@@ -801,6 +842,9 @@ extension ServiceKeyExtension on ServiceKey {
       'Use the same login the Transmission web interface asks for, and widen '
           '`rpc-whitelist`, it defaults to 127.0.0.1, so this device is '
           'refused until it is listed.',
+    ServiceKey.deluge =>
+      'This is the password of the Deluge Web UI, which has no username, and '
+          'its port (8112) rather than the daemon\'s (58846).',
     ServiceKey.nginxProxyManager =>
       'Point this at the admin interface (port 81 by default), not at a '
           'hostname the proxy serves, and use a dedicated account rather than '
@@ -838,6 +882,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.radarr || ServiceKey.sonarr => 'v3',
     ServiceKey.qbittorrent => 'WebUI',
     ServiceKey.transmission => 'RPC',
+    ServiceKey.deluge => 'JSON-RPC',
     ServiceKey.nginxProxyManager => 'API',
     ServiceKey.bazarr => 'v1',
     ServiceKey.truenas => 'v25',
@@ -893,6 +938,8 @@ extension ServiceKeyExtension on ServiceKey {
     // Handled over the RPC envelope in _loadVersion; the endpoint is a POST
     // with a session-id handshake, not a GET.
     ServiceKey.transmission ||
+    // Handled over JSON-RPC in _loadVersion, after its own sign-in.
+    ServiceKey.deluge ||
     // Handled in _loadVersion, which reads the unauthenticated `GET /api/`
     // through the client so the token exchange is not paid for a version
     // string.
@@ -914,7 +961,9 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.radarr => 'movies',
     ServiceKey.sonarr => 'series',
     ServiceKey.lidarr => 'artists',
-    ServiceKey.qbittorrent || ServiceKey.transmission => 'torrents',
+    ServiceKey.qbittorrent ||
+    ServiceKey.transmission ||
+    ServiceKey.deluge => 'torrents',
     // The hostnames it fronts. Not "hosts" on its own: a homelab already
     // calls the physical boxes that, and this counts neither of them.
     ServiceKey.nginxProxyManager => 'proxy hosts',
@@ -946,6 +995,7 @@ extension ServiceKeyExtension on ServiceKey {
     ServiceKey.lidarr ||
     ServiceKey.qbittorrent ||
     ServiceKey.transmission ||
+    ServiceKey.deluge ||
     ServiceKey.bazarr ||
     ServiceKey.truenas ||
     ServiceKey.dockge ||

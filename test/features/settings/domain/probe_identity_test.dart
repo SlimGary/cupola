@@ -40,6 +40,7 @@ final Map<ServiceKey, Object?> _genuine = {
     'arguments': {'version': '4.0.6'},
     'result': 'success',
   },
+  ServiceKey.deluge: {'id': 1, 'result': true, 'error': null},
   ServiceKey.unraid: {
     'data': {
       'info': {
@@ -156,6 +157,7 @@ void main() {
         (ServiceKey.nginxProxyManager, {'message': 'Hello'}),
         (ServiceKey.nzbget, {'jsonrpc': '2.0'}),
         (ServiceKey.transmission, {'arguments': <String, Object?>{}}),
+        (ServiceKey.deluge, {'version': '4.6.7'}),
         (ServiceKey.unraid, {'message': 'Not Found'}),
       ];
       for (final (service, body) in strangers) {

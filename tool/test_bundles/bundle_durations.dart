@@ -43,6 +43,7 @@ const Map<String, int> bundleDurationsMs = {
   'core_theme': 10196,
   'features_import': 9702,
   'features_transmission': 8250,
+  'features_deluge': 8250,
   'features_sabnzbd': 7158,
   'features_movies': 7150,
   'features_nzbget': 6917,

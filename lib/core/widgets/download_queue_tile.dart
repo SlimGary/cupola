@@ -14,7 +14,7 @@ import 'package:cupola/core/widgets/status_badge.dart';
 /// One row of a download client's queue: name, percentage, progress bar and a
 /// counting-down secondary line.
 ///
-/// **One plate, four clients.** The SABnzbd and NZBGet dashboards each carried a
+/// **One plate, five clients.** The SABnzbd and NZBGet dashboards each carried a
 /// line-for-line copy of this, differing only in field names and accent colour:
 /// and the copies had already started to drift (one of them showed an ETA the
 /// other did not). qBittorrent then wrote a *third*, `TorrentTile`, which is the
@@ -303,7 +303,7 @@ class DownloadQueueTile extends StatelessWidget {
                                     style: theme.textTheme.labelMedium!
                                         .weight(FontWeight.w600)
                                         .tabular
-                                        // One plate, four clients: the percentage
+                                        // One plate, five clients: the percentage
                                         // is the primary ink: the client's
                                         // accent is the lamp, which `onTint`
                                         // resolves to the room's ink.

@@ -158,7 +158,7 @@ void main() {
   });
 
   group('the ways out', () {
-    test('a torrent added by hand asks its client for peers again, on either '
+    test('a torrent added by hand asks its client for peers again, on every '
         'torrent client', () {
       // qBittorrent 5 and Transmission 4, live: a magnet nobody shares, no arr
       // behind it. Both re-announce a torrent by hash; the two usenet clients
@@ -184,6 +184,17 @@ void main() {
       expect(stuckActionsFor(transmission).secondary, [
         StuckAction.keepWaiting,
       ]);
+
+      final deluge = _stuck(
+        service: ServiceKey.deluge,
+        client: ServiceKey.deluge,
+        clientLabel: 'Deluge',
+        id: 'd4a3f6e7b8c9102a3b4c5d6e7f80912345678999',
+        downloadId: null,
+      );
+      expect(canLookForPeers(deluge), isTrue);
+      expect(stuckActionsFor(deluge).primary, StuckAction.lookForPeers);
+      expect(stuckActionsFor(deluge).secondary, [StuckAction.keepWaiting]);
     });
 
     test('nobody has the file: another download first, then Remove and '

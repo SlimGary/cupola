@@ -102,7 +102,9 @@ import 'package:cupola/features/tracearr/presentation/tracearr_provider.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_users_screen.dart';
 import 'package:cupola/features/tracearr/presentation/tracearr_violations_screen.dart';
 import 'package:cupola/features/stream/presentation/widgets/stream_now_playing_section.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
+import 'package:cupola/features/deluge/presentation/deluge_tab_screens.dart';
 import 'package:cupola/features/transmission/presentation/transmission_tab_screens.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
 import 'package:cupola/features/unraid/presentation/unraid_screen.dart';
@@ -811,6 +813,34 @@ void main() {
         tab: ServiceTab.messages,
         overrides: [nzbgetMessagesProvider.overrideWith((ref) => _pending())],
         child: const NzbgetMessagesScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Deluge Labels starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.deluge,
+        tab: ServiceTab.labels,
+        overrides: [
+          delugeTorrentsProvider.overrideWith((ref) => _pending()),
+          delugeSessionProvider.overrideWith((ref) => _pending()),
+          delugeLabelNamesProvider.overrideWith((ref) => _pending()),
+        ],
+        child: const DelugeLabelsScreen(topPadding: _hostedTopPadding),
+      );
+
+      expectClearsTheBar(tester, find.byType(ListRowsShimmer));
+    });
+
+    testWidgets('Deluge Session starts below the tab bar', (tester) async {
+      await pumpHosted(
+        tester,
+        service: ServiceKey.deluge,
+        tab: ServiceTab.session,
+        overrides: [delugeSessionProvider.overrideWith((ref) => _pending())],
+        child: const DelugeSessionScreen(topPadding: _hostedTopPadding),
       );
 
       expectClearsTheBar(tester, find.byType(ListRowsShimmer));

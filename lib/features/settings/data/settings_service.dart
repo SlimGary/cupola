@@ -215,6 +215,12 @@ class SettingsService {
       secureApiKey: 'secure_transmission_password',
       username: 'transmission_username',
     ),
+    // No username key: the Web UI has none.
+    ServiceKey.deluge: _ServiceStorageKeys(
+      url: 'deluge_url',
+      legacyApiKey: '',
+      secureApiKey: 'secure_deluge_password',
+    ),
     // Keyed `npm_*` to match `routeParam`, so a storage key, a route segment
     // and a fixture directory all spell the service the same way.
     ServiceKey.nginxProxyManager: _ServiceStorageKeys(
@@ -539,7 +545,7 @@ class SettingsService {
 
     // Only the values with no `ServiceKey` to hang them on are named here;
     // everything per-service is folded in below, through the same registry that
-    // produced it. Naming all 19 services a third time in a constructor literal
+    // produced it. Naming all 20 services a third time in a constructor literal
     // is the hazard `copyWithCredentials` was written to kill; see its doc.
     var model = SettingsModel(
       plexClientId: plexClientId,

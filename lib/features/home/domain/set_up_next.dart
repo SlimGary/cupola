@@ -9,7 +9,7 @@
 /// Only what is missing and only what adds: each line says what the service
 /// brings that the person does not have now, so the order is how much it
 /// brings. A Plex stands for Jellyfin (both play and both say who is
-/// watching); any one of the four download clients stands for the rest.
+/// watching); any one of the five download clients stands for the rest.
 ///
 /// What another connection already knows comes first: a Radarr in Seerr's
 /// settings is one tap from joining, its address and key filled in, which no
@@ -79,6 +79,7 @@ List<SetUpSuggestion> setUpNextOf(
     if (!any(const [
       ServiceKey.qbittorrent,
       ServiceKey.transmission,
+      ServiceKey.deluge,
       ServiceKey.sabnzbd,
       ServiceKey.nzbget,
     ]))

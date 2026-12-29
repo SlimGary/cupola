@@ -1,0 +1,100 @@
+{
+ "result": {
+  "files": [
+   {
+    "index": 0,
+    "path": "Sintel/Sintel.de.srt",
+    "size": 1652,
+    "offset": 0
+   },
+   {
+    "index": 1,
+    "path": "Sintel/Sintel.en.srt",
+    "size": 1514,
+    "offset": 1652
+   },
+   {
+    "index": 2,
+    "path": "Sintel/Sintel.es.srt",
+    "size": 1554,
+    "offset": 3166
+   },
+   {
+    "index": 3,
+    "path": "Sintel/Sintel.fr.srt",
+    "size": 1618,
+    "offset": 4720
+   },
+   {
+    "index": 4,
+    "path": "Sintel/Sintel.it.srt",
+    "size": 1546,
+    "offset": 6338
+   },
+   {
+    "index": 5,
+    "path": "Sintel/Sintel.mp4",
+    "size": 129241752,
+    "offset": 7884
+   },
+   {
+    "index": 6,
+    "path": "Sintel/Sintel.nl.srt",
+    "size": 1537,
+    "offset": 129249636
+   },
+   {
+    "index": 7,
+    "path": "Sintel/Sintel.pl.srt",
+    "size": 1536,
+    "offset": 129251173
+   },
+   {
+    "index": 8,
+    "path": "Sintel/Sintel.pt.srt",
+    "size": 1551,
+    "offset": 129252709
+   },
+   {
+    "index": 9,
+    "path": "Sintel/Sintel.ru.srt",
+    "size": 2016,
+    "offset": 129254260
+   },
+   {
+    "index": 10,
+    "path": "Sintel/poster.jpg",
+    "size": 46115,
+    "offset": 129256276
+   }
+  ],
+  "file_priorities": [
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4
+  ],
+  "file_progress": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "error": null,
+ "id": 1
+}

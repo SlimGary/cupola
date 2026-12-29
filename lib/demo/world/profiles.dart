@@ -158,6 +158,14 @@ abstract final class WorldConnections {
     WorldHosts.transmission,
   );
 
+  /// Deluge's Web UI beside it: a password and no username. In no profile of
+  /// its own; the demo adds it.
+  static final deluge = _api(
+    WorldIds.deluge,
+    ServiceKey.deluge,
+    WorldHosts.deluge,
+  );
+
   /// The cabin's Jellyfin, named by the user: in no profile, for a test that
   /// adds it with `ConfigProfile.withConnection` beside the unnamed one at
   /// home: two of a media server, one of them nobody named.

@@ -1,5 +1,5 @@
-/// The four download clients on the fake network: qBittorrent, Transmission,
-/// SABnzbd and NZBGet.
+/// The five download clients on the fake network: qBittorrent, Transmission,
+/// Deluge, SABnzbd and NZBGet.
 ///
 /// Rows come from `WorldDownloads`, so a torrent here and its row in the
 /// Radarr or Sonarr queue share the download id the Dashboard joins on.
@@ -480,6 +480,251 @@ class TransmissionFake extends ServiceFake {
     };
     if (act == null) return;
     named.forEach(act);
+  }
+}
+
+// === Deluge ================================================================
+
+/// Deluge's Web UI: `auth.login`, a session cookie, then JSON-RPC at `/json`.
+///
+/// Every answer is a `200`, a refusal included: a wrong password is a plain
+/// `false`, and a call without a session is error 1. The daemon is always
+/// behind this Web UI, and its Label plugin is on.
+class DelugeFake extends ServiceFake {
+  const DelugeFake();
+
+  static const _reads = {
+    'auth.login',
+    'web.connected',
+    'daemon.get_version',
+    'core.is_session_paused',
+    'core.get_enabled_plugins',
+    'core.get_config_values',
+    'core.get_session_status',
+    'core.get_torrents_status',
+    'core.get_torrent_status',
+    'core.get_free_space',
+    'label.get_labels',
+  };
+
+  static String _method(NetworkRequest r) {
+    final body = r.json;
+    return body is Map ? '${body['method'] ?? ''}' : '';
+  }
+
+  static List<Object?> _params(NetworkRequest r) {
+    final body = r.json;
+    final params = body is Map ? body['params'] : null;
+    return params is List ? params.cast<Object?>() : const [];
+  }
+
+  static NetworkReply _envelope(
+    NetworkRequest r, {
+    Object? result,
+    Object? error,
+  }) {
+    final body = r.json;
+    return NetworkReply.json({
+      'result': result,
+      'error': error,
+      'id': body is Map ? body['id'] : null,
+    });
+  }
+
+  @override
+  bool isWrite(NetworkRequest request) => !_reads.contains(_method(request));
+
+  // The page itself, which a route knock reads.
+  @override
+  bool isPublic(NetworkRequest request) => request.method == 'GET';
+
+  @override
+  NetworkReply refuseKey(NetworkRequest request) =>
+      _method(request) == 'auth.login'
+      ? _envelope(request, result: false)
+      : _envelope(
+          request,
+          error: const {'message': 'Not authenticated', 'code': 1},
+        );
+
+  static String _state(WorldDownload d) => switch (d.state) {
+    DownloadState.downloading || DownloadState.stuck => 'Downloading',
+    DownloadState.queued => 'Queued',
+    DownloadState.importBlocked || DownloadState.seeding => 'Seeding',
+    DownloadState.failed || DownloadState.missingFiles => 'Error',
+    DownloadState.stopped ||
+    DownloadState.heldByClient ||
+    DownloadState.paused => 'Paused',
+  };
+
+  static JsonMap _torrent(ServerContext c, int place, WorldDownload d) {
+    final now = c.now.millisecondsSinceEpoch ~/ 1000;
+    final done = d.progress == 1;
+    final stuck = d.state == DownloadState.stuck;
+    final state = _state(d);
+    return {
+      'hash': d.id.toLowerCase(),
+      'name': d.release,
+      'state': state,
+      'progress': state == 'Error' ? 100.0 : d.progress * 100,
+      'total_size': d.size,
+      'total_wanted': d.size,
+      'total_remaining': d.sizeLeft,
+      'download_payload_rate': d.speed,
+      'upload_payload_rate': state == 'Seeding' ? 180000 : 0,
+      'eta': d.eta?.inSeconds ?? 0,
+      'ratio': done ? 1.6 : 0.0,
+      'total_uploaded': done ? (d.size * 1.6).round() : 0,
+      'all_time_download': d.size - d.sizeLeft,
+      'download_location': '/mnt/tank/downloads',
+      'message': state == 'Error' ? 'No such file or directory' : 'OK',
+      'tracker_host': 'example.net',
+      'tracker_status': 'Announce OK',
+      'time_added': now - 4 * 3600,
+      'completed_time': done ? now - 3 * 3600 : 0,
+      'time_since_download': done
+          ? 3 * 3600
+          : stuck
+          ? 3 * 3600
+          : 0,
+      'active_time': 4 * 3600,
+      'num_seeds': d.peers ?? (stuck ? 0 : 9),
+      'num_peers': 3,
+      'total_seeds': stuck ? 0 : 48,
+      'total_peers': 6,
+      'queue': done ? -1 : place,
+      'is_finished': done,
+      'max_download_speed': -1,
+      'max_upload_speed': -1,
+      'label': d.arr == null ? 'linux' : 'sonarr',
+      'files': [
+        {'index': 0, 'path': d.release, 'size': d.size, 'offset': 0},
+      ],
+      'file_progress': [d.progress],
+      'file_priorities': [4],
+      'trackers': [
+        {
+          'url': 'https://tracker.example.net/announce',
+          'tier': 0,
+          'message': '',
+          'verified': false,
+        },
+      ],
+      'next_announce': 1500,
+    };
+  }
+
+  static const _config = <String, Object?>{
+    'download_location': '/mnt/tank/downloads',
+    'move_completed': false,
+    'move_completed_path': '/mnt/tank/downloads',
+    'max_download_speed': -1.0,
+    'max_upload_speed': 5120.0,
+    'listen_ports': [6881, 6891],
+    'random_port': false,
+    'dht': true,
+    'upnp': true,
+    'natpmp': true,
+    'utpex': true,
+    'lsd': true,
+    'enc_in_policy': 1,
+    'enc_out_policy': 1,
+    'max_connections_global': 200,
+    'max_connections_per_torrent': -1,
+    'max_upload_slots_global': 4,
+    'stop_seed_at_ratio': true,
+    'stop_seed_ratio': 2.0,
+    'remove_seed_at_ratio': false,
+    'max_active_downloading': 3,
+    'max_active_seeding': 5,
+    'max_active_limit': 8,
+    'dont_count_slow_torrents': false,
+    'queue_new_to_top': false,
+    'add_paused': false,
+    'prioritize_first_last_pieces': false,
+    'pre_allocate_storage': false,
+  };
+
+  @override
+  NetworkReply? answer(NetworkRequest r, ServerContext c) {
+    if (r.method == 'GET') {
+      return r.path == '/'
+          ? NetworkReply.text('<title>Deluge WebUI 2.2.0</title>')
+          : null;
+    }
+    if (r.path != '/json') return null;
+    final rows = _rowsOf(c, 'deluge');
+    final params = _params(r);
+    List<Object?> named(int at) => at < params.length && params[at] is List
+        ? (params[at]! as List).cast<Object?>()
+        : const [];
+    NetworkReply ok(Object? result) => _envelope(r, result: result);
+    // Only the keys asked for, as the daemon answers.
+    JsonMap only(JsonMap all, List<Object?> keys) => {
+      for (final key in keys)
+        if (all.containsKey(key)) '$key': all[key],
+    };
+
+    switch (_method(r)) {
+      case 'auth.login':
+        return NetworkReply(
+          200,
+          body: ok(true).body,
+          headers: const {
+            'set-cookie': ['_session_id=world-deluge-session; Path=/'],
+          },
+        );
+      case 'web.connected':
+        return ok(true);
+      case 'daemon.get_version':
+        return ok('2.2.0');
+      case 'core.is_session_paused':
+        return ok(false);
+      case 'core.get_enabled_plugins':
+        return ok(const ['Label']);
+      case 'label.get_labels':
+        return ok(const ['linux', 'sonarr']);
+      case 'core.get_config_values':
+        return ok(only(_config, named(0)));
+      case 'core.get_free_space':
+        return ok(12400000000000);
+      case 'core.get_session_status':
+        final moved = rows.fold<int>(0, (sum, d) => sum + d.size - d.sizeLeft);
+        return ok({
+          'payload_download_rate': rows.fold<double>(
+            0,
+            (sum, d) => sum + d.speed,
+          ),
+          'payload_upload_rate':
+              180000.0 * rows.where((d) => _state(d) == 'Seeding').length,
+          'total_payload_download': moved,
+          'total_payload_upload': (moved * 0.6).round(),
+          'peer.num_peers_connected': 24,
+          'dht.dht_nodes': 312,
+          'net.has_incoming_connections': 1,
+        });
+      case 'core.get_torrents_status':
+        return ok({
+          for (final (place, d) in rows.indexed)
+            d.id.toLowerCase(): only(_torrent(c, place, d), named(1)),
+        });
+      case 'core.get_torrent_status':
+        for (final (place, d) in rows.indexed) {
+          if (d.id.toLowerCase() == params.firstOrNull) {
+            return ok(only(_torrent(c, place, d), named(1)));
+          }
+        }
+        return ok(const <String, Object?>{});
+      case 'core.remove_torrents':
+        named(0).cast<String>().forEach(c.life?.remove ?? (_) {});
+        // What it could not remove: nothing.
+        return ok(const <Object?>[]);
+      case 'core.pause_torrents':
+        named(0).cast<String>().forEach(c.life?.pause ?? (_) {});
+      case 'core.resume_torrents':
+        named(0).cast<String>().forEach(c.life?.resume ?? (_) {});
+    }
+    return ok(null);
   }
 }
 

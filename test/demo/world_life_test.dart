@@ -219,6 +219,38 @@ void main() {
       expect(await feeds(), {'Open movies': 0, 'Night series': 1});
     });
 
+    test('Deluge stops and removes a torrent by its hash', () async {
+      Future<Object?> call(String method, List<Object?> params) async =>
+          (await send(
+                'POST',
+                '${WorldHosts.deluge}/json',
+                json: {'method': method, 'params': params, 'id': 1},
+              )
+              as Map)['result'];
+      Future<Map<String, Object?>> list() async =>
+          (await call('core.get_torrents_status', [
+                    <String, Object?>{},
+                    ['name', 'state'],
+                  ])
+                  as Map)
+              .cast<String, Object?>();
+
+      final hash = WorldDownloads.debianDeluge.id;
+      expect((await list())[hash], {
+        'name': WorldDownloads.debianDeluge.release,
+        'state': 'Downloading',
+      });
+      await call('core.pause_torrents', [
+        [hash],
+      ]);
+      expect(((await list())[hash]! as Map)['state'], 'Paused');
+      await call('core.remove_torrents', [
+        [hash],
+        false,
+      ]);
+      expect((await list()).keys, isNot(contains(hash)));
+    });
+
     test('Transmission stops a torrent by its id', () async {
       Future<List<Map<String, Object?>>> list() async {
         final reply =

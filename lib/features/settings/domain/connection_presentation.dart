@@ -125,11 +125,15 @@ ConnectionPresentation describeConnection(
 }
 
 /// What a refusal of [service]'s credential names as the thing refused:
-/// `key`, `token` (Plex), or `sign-in` for the services that take a username
-/// and a password.
+/// `key`, `token` (Plex), `password` (Deluge, whose Web UI has no username),
+/// or `sign-in` for the services that take a username and a password.
 String refusedCredentialOf(ServiceKey service) {
   if (!service.usesApiKey) return kRefusedSignIn;
-  return service == ServiceKey.plex ? 'token' : kRefusedCredential;
+  return switch (service) {
+    ServiceKey.plex => 'token',
+    ServiceKey.deluge => 'password',
+    _ => kRefusedCredential,
+  };
 }
 
 /// A failure resolved into everything a surface draws: its tone, a glyph, the
@@ -330,9 +334,9 @@ String? cleartextRefusal(
   bool optional = false,
 }) {
   if (UrlUtils.cleartextWarning(rawUrl) == null) return null;
-  final credential = !service.usesApiKey
-      ? 'password'
-      : (service == ServiceKey.plex ? 'token' : 'key');
+  final credential = service.usesApiKey
+      ? refusedCredentialOf(service)
+      : 'password';
   return "Cupola doesn't send your $credential over plain http across the "
       'internet. ${optional ? 'Use its https address, or leave this empty.' : 'Use its https address.'}';
 }

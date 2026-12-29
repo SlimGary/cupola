@@ -38,6 +38,7 @@ import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/connection_access.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
 import 'package:cupola/features/settings/domain/service_not_configured.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
@@ -49,6 +50,7 @@ final _everyService = Profiles.p1
     .withConnection(WorldConnections.plex)
     .withConnection(WorldConnections.readarr)
     .withConnection(WorldConnections.transmission)
+    .withConnection(WorldConnections.deluge)
     .withConnection(WorldConnections.nzbget)
     .withConnection(WorldConnections.unraid)
     .withConnection(WorldConnections.npm);
@@ -150,6 +152,12 @@ final _dioClients = <_Holder<Object>>[
     'Transmission',
     WorldIds.transmission,
     transmissionClientProvider,
+    (c) => (c as dynamic).version() as Future<Object?>,
+  ),
+  _Holder(
+    'Deluge',
+    WorldIds.deluge,
+    delugeClientProvider,
     (c) => (c as dynamic).version() as Future<Object?>,
   ),
   _Holder(

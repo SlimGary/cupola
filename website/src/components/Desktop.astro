@@ -6,7 +6,7 @@ import Icon from './Icon.astro';
 import { services, glyph } from '../lib/repo';
 import { poster, backdrop, type TitleId } from '../data/titles';
 
-const list = services().filter((s) => !['readarr', 'nzbget', 'transmission', 'unraid', 'nginx_proxy_manager'].includes(s.id));
+const list = services().filter((s) => !['readarr', 'nzbget', 'transmission', 'deluge', 'unraid', 'nginx_proxy_manager'].includes(s.id));
 const needsLook = new Set(['qbittorrent', 'lidarr']);
 ---
 <figure class="desk" data-desk aria-label="Cupola on a Mac: the sidebar, Discover and the Activity inspector" role="group">

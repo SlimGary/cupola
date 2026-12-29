@@ -35,7 +35,7 @@ final minuteNowProvider = Provider.autoDispose<DateTime>((ref) {
 /// How long a queue page that is on screen waits for a read to come back
 /// before it says the figures stopped coming back (`FaultBand.stale`).
 ///
-/// One number for the four download clients, which all poll every three
+/// One number for the five download clients, which all poll every three
 /// seconds. Four poll intervals, for two reasons that pull opposite ways:
 ///
 ///  * **Above a slow answer.** A request in flight holds its tick back

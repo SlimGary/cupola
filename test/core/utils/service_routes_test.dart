@@ -219,6 +219,18 @@ void main() {
       );
     });
 
+    test('the Deluge tab roots are spelled by the tabs they mount', () {
+      for (final (route, tab) in [
+        (ServiceRoutes.delugeOverview, ServiceTab.overview),
+        (ServiceRoutes.delugeQueue, ServiceTab.queue),
+        (ServiceRoutes.delugeLabels, ServiceTab.labels),
+        (ServiceRoutes.delugeSession, ServiceTab.session),
+      ]) {
+        expect(route, '${ServiceRoutes.deluge}/${tab.segment}');
+      }
+      expect(ServiceRoutes.deluge, ServiceRoutes.forService(ServiceKey.deluge));
+    });
+
     test('the SABnzbd tab roots are spelled by the tabs they mount', () {
       expect(
         ServiceRoutes.sabnzbdOverview,
@@ -243,7 +255,7 @@ void main() {
     });
 
     test('the NZBGet tab roots are spelled by the tabs they mount', () {
-      // Five, the widest bar of the four download clients, and the one where a
+      // Five, the widest bar of the five download clients, and the one where a
       // hand-kept list is most likely to drift from the table that draws it.
       expect(
         ServiceRoutes.nzbgetOverview,
@@ -268,7 +280,7 @@ void main() {
     });
 
     test('the Seerr tab roots are spelled by the tabs they mount', () {
-      // The same tie the four \*arr and the four download clients carry, and it
+      // The same tie the four \*arr and the five download clients carry, and it
       // has to be its own case for the same reason: these are `const` literals
       // precisely because an enum instance's field is not a compile-time
       // constant, so there is nothing to iterate that would not defeat the

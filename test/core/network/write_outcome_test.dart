@@ -18,6 +18,13 @@ DioException _dio(DioExceptionType type, {int? status}) {
   );
 }
 
+class _Refusal implements Exception, HasServiceRefusal {
+  const _Refusal(this.refusedByService);
+
+  @override
+  final bool refusedByService;
+}
+
 void main() {
   group('writeMayHaveLanded', () {
     test('a write that was sent and got nothing readable back may have '
@@ -43,6 +50,12 @@ void main() {
         writeMayHaveLanded(const ServiceNotConfigured(ServiceKey.seerr)),
         isFalse,
       );
+    });
+
+    test('a write the service refused in a 200 changed nothing, and one it '
+        'never answered may have', () {
+      expect(writeMayHaveLanded(const _Refusal(true)), isFalse);
+      expect(writeMayHaveLanded(const _Refusal(false)), isTrue);
     });
   });
 }

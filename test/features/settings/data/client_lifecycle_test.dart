@@ -20,6 +20,7 @@ import 'package:cupola/features/sabnzbd/presentation/sabnzbd_provider.dart';
 import 'package:cupola/features/series/data/sonarr_service.dart';
 import 'package:cupola/features/settings/data/settings_provider.dart';
 import 'package:cupola/features/settings/domain/service_key.dart';
+import 'package:cupola/features/deluge/presentation/deluge_provider.dart';
 import 'package:cupola/features/transmission/presentation/transmission_provider.dart';
 import 'package:cupola/features/truenas/presentation/truenas_provider.dart';
 import 'package:cupola/features/unraid/presentation/unraid_provider.dart';
@@ -101,6 +102,10 @@ void main() {
         'transmission': (
           key: ServiceKey.transmission,
           read: (c) => c.read(transmissionClientProvider),
+        ),
+        'deluge': (
+          key: ServiceKey.deluge,
+          read: (c) => c.read(delugeClientProvider),
         ),
         'npm': (
           key: ServiceKey.nginxProxyManager,

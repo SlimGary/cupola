@@ -1,7 +1,7 @@
 /// What a row of a download client's own list is to In flight, read off the
 /// client's own fields.
 ///
-/// The four clients are one family and are read by one rule: a row is either
+/// The five clients are one family and are read by one rule: a row is either
 /// not in flight at all (seeding, or stopped on purpose), a transfer, or a
 /// fault, and a fault is never a row that silently drops out. Each reader
 /// below names the wire fields it decides on, so the rule can be checked
@@ -13,6 +13,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:cupola/core/utils/dot_separator.dart';
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
@@ -133,6 +134,54 @@ InFlightReading? transmissionInFlight(
     return const InFlightReading.queued();
   }
   return const InFlightReading.moving();
+}
+
+/// A Deluge torrent (`core.get_torrents_status`), or null when it is not in
+/// flight.
+///
+/// Decided on `state`, on whether every wanted byte is here
+/// ([DelugeTorrent.isDone]) and on how long nothing has arrived:
+///
+/// * `Error` is a fault on any row, a finished one included: Deluge stops a
+///   torrent it cannot read or write, and `message` says why.
+/// * A finished torrent is not in flight, whatever its word: `Queued` is then a
+///   turn at seeding, and `Moving` its files leaving for their folder.
+/// * `Paused` with bytes still to come was stopped on purpose and is held;
+///   `Queued` with bytes still to come is waiting its turn.
+/// * `Downloading` with no rate is a stall once nothing has arrived for
+///   [stuckAfter]. Deluge has no flag for it, and dates the last byte by its
+///   age, which [DelugeTorrent.lastDownloadDate] turns back into a moment.
+///
+/// A silent tracker is **not** a fault here, where Transmission's tracker error
+/// is: Transmission reports one when no tracker works, Deluge reports the last
+/// announce of one of them, and says `Error: timed out` over a torrent
+/// downloading at full speed from DHT.
+InFlightReading? delugeInFlight(
+  DelugeTorrent torrent, {
+  required DateTime now,
+}) {
+  if (torrent.status == DelugeStatus.error) {
+    return InFlightReading.fault(InFlightFault.failed, reason: torrent.warning);
+  }
+  if (torrent.isDone) return null;
+  return switch (torrent.status) {
+    DelugeStatus.paused => const InFlightReading.held(),
+    DelugeStatus.queued => const InFlightReading.queued(),
+    DelugeStatus.downloading when torrent.downloadRate <= 0 => _stuckOnceIdle(
+      idleSince(
+        lastActivity: torrent.lastDownloadDate,
+        added: torrent.addedDate,
+        started: torrent.startDate,
+      ),
+      now,
+      unknownIsStuck: false,
+    ),
+    DelugeStatus.downloading ||
+    DelugeStatus.checking ||
+    DelugeStatus.allocating ||
+    DelugeStatus.moving => const InFlightReading.moving(),
+    DelugeStatus.seeding || DelugeStatus.unknown || DelugeStatus.error => null,
+  };
 }
 
 /// A qBittorrent torrent (`/api/v2/torrents/info`), or null when it is not in

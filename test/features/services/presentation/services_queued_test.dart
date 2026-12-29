@@ -160,6 +160,29 @@ void main() {
       expect(queued.isMoving, isFalse);
     });
 
+    test('a Deluge torrent waiting its turn is queued', () async {
+      const waiting = WorldDownload(
+        id: 'd4a3f6e7b8c9102a3b4c5d6e7f80912345678921',
+        release: 'Agent.327.Operation.Barbershop.1080p',
+        client: 'deluge',
+        state: DownloadState.queued,
+        progress: 0,
+        size: _gb,
+      );
+      final items = await _items(
+        await _start(
+          Profiles.p4.withConnection(WorldConnections.deluge).withDownloads([
+            waiting,
+          ]),
+        ),
+      );
+
+      final queued = _of(items, waiting.id);
+      expect(queued.queued, isTrue);
+      expect(queued.service, ServiceKey.deluge);
+      expect(queued.isMoving, isFalse);
+    });
+
     test('an NZBGet group QUEUED is queued', () async {
       final items = await _items(
         await _start(

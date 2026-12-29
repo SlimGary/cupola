@@ -54,7 +54,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients',
         them: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, µTorrent, rTorrent',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge',
       },
       {
         label: 'Media and requests',
@@ -119,7 +119,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients and indexers',
         them: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, rTorrent, Prowlarr, NZBHydra2, Jackett',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, Prowlarr',
       },
       {
         label: 'Streaming and server',
@@ -180,7 +180,7 @@ export const rivals: Rival[] = [
     title: 'A Ruddarr alternative, also on Android · Cupola',
     heading: 'Comparing Ruddarr and Cupola.',
     description:
-      'Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers nineteen services, runs on Android and iOS 17, and is free with no subscription.',
+      'Ruddarr covers Radarr and Sonarr on iOS 26. Cupola covers twenty services, runs on Android and iOS 17, and is free with no subscription.',
     lede: 'Ruddarr is a polished, open-source app for Radarr and Sonarr on iPhone and iPad, from iOS 26. Cupola covers seventeen more services, runs on Android and older iPhones, and is free with nothing to subscribe to.',
     checked: '8 December 2026',
     facts: [
@@ -196,7 +196,7 @@ export const rivals: Rival[] = [
       {
         label: 'Services',
         them: 'Radarr and Sonarr',
-        cupola: 'Nineteen: Radarr, Sonarr, Lidarr, Readarr, Bazarr, Seerr, Prowlarr, four download clients, Jellyfin, Plex, Emby, Tracearr and the server underneath',
+        cupola: 'Twenty: Radarr, Sonarr, Lidarr, Readarr, Bazarr, Seerr, Prowlarr, five download clients, Jellyfin, Plex, Emby, Tracearr and the server underneath',
       },
       { label: 'Languages', them: 'English and seven more', cupola: 'English only' },
     ],
@@ -206,7 +206,7 @@ export const rivals: Rival[] = [
       'A long App Store record: 4.9 out of 5 from 798 ratings when we checked.',
     ],
     differs: [
-      'Nineteen services instead of two: Seerr, Lidarr, Bazarr, Prowlarr, download clients, Jellyfin, Plex, Emby, Tracearr and your server.',
+      'Twenty services instead of two: Seerr, Lidarr, Bazarr, Prowlarr, download clients, Jellyfin, Plex, Emby, Tracearr and your server.',
       'On Android too, and on iPhones back to iOS 17.',
       'Notifications are free: your phone checks your services itself.',
       'Family members can request with their own Seerr account.',
@@ -243,7 +243,7 @@ export const rivals: Rival[] = [
       {
         label: 'Download clients and indexers',
         them: 'qBittorrent, Transmission, Deluge, rTorrent, SABnzbd, NZBGet, Prowlarr',
-        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Prowlarr',
+        cupola: 'SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, Prowlarr',
       },
       {
         label: 'Streaming and server',

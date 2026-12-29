@@ -16,7 +16,7 @@ import 'package:cupola/features/transmission/domain/transmission_tone.dart';
 /// plate now carries for every client: its own radius and 11px padding, a
 /// hand-rolled `LinearProgressIndicator`, a percentage painted from
 /// `AppColors.transmission`, a warning line painted from `AppColors.warning`, and
-/// was not Transmission's; it was four clients' worth of the same row drifting
+/// was not Transmission's; it was five clients' worth of the same row drifting
 /// apart. What genuinely is Transmission's is below: the daemon's own status
 /// vocabulary, the stall/error phrase it reports, the two rates, the ratio, and
 /// the per-torrent command menu no other client here has.

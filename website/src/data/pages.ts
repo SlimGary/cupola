@@ -33,7 +33,7 @@ export const pages = {
     slug: 'services',
     name: 'Services',
     title: 'Cupola services: Radarr, Sonarr, Seerr, qBittorrent, TrueNAS',
-    heading: 'Nineteen services, tested honestly.',
+    heading: 'Twenty services, tested honestly.',
     description: 'Every service Cupola connects to, what it can do with each, how it signs in, and whether it has been verified against a real, running instance.',
     light: 'lamp',
   },
@@ -88,7 +88,7 @@ export const pages = {
     name: 'Download clients',
     title: 'qBittorrent, SABnzbd and NZBGet from your phone · Cupola',
     heading: 'Every download in one list.',
-    description: 'qBittorrent, Transmission, SABnzbd, NZBGet and Prowlarr from iPhone or Android: one live queue, stuck downloads explained, speed limits and indexers.',
+    description: 'qBittorrent, Transmission, Deluge, SABnzbd, NZBGet and Prowlarr from iPhone or Android: one live queue, stuck downloads explained, speed limits and indexers.',
     light: 'charge',
   },
   stream: {
@@ -176,6 +176,7 @@ const serviceSearch: Partial<Record<string, Pick<Page, 'title' | 'description'>>
   },
   ...remote('qbittorrent', 'speed limits, categories, tags'),
   ...remote('transmission', 'labels, Slow mode'),
+  ...remote('deluge', 'labels, file priorities'),
   ...remote('sabnzbd', 'history, servers'),
   ...remote('nzbget', 'history, feeds'),
 };

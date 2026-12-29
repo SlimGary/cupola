@@ -600,6 +600,7 @@ void main() {
       (ServiceKey.emby, WorldConnections.emby),
       (ServiceKey.plex, WorldConnections.plex),
       (ServiceKey.transmission, WorldConnections.transmission),
+      (ServiceKey.deluge, WorldConnections.deluge),
       (ServiceKey.nzbget, WorldConnections.nzbget),
       (ServiceKey.unraid, WorldConnections.unraid),
       (ServiceKey.nginxProxyManager, WorldConnections.npm),

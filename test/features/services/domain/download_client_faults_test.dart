@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cupola/features/deluge/domain/models/deluge_models.dart';
 import 'package:cupola/features/nzbget/domain/models/nzbget_models.dart';
 import 'package:cupola/features/qbittorrent/domain/models/torrent.dart';
 import 'package:cupola/features/sabnzbd/domain/models/sabnzbd_models.dart';
@@ -52,7 +53,84 @@ Torrent _qb(
   'added_on': addedOn,
 });
 
+DelugeTorrent _deluge(
+  String state, {
+  int remaining = 1024,
+  int? sinceDownload,
+  int active = 7200,
+  int rate = 0,
+  String message = 'OK',
+}) => DelugeTorrent.fromJson({
+  'hash': 'abc',
+  'name': 'Night.Shift.S02E04.1080p.WEB',
+  'state': state,
+  'total_wanted': 2048,
+  'total_remaining': remaining,
+  'download_payload_rate': rate,
+  'time_added': _secondsAgo(const Duration(hours: 2)),
+  'time_since_download': sinceDownload ?? -1,
+  'active_time': active,
+  'message': message,
+}, readAt: _now.millisecondsSinceEpoch ~/ 1000);
+
 void main() {
+  group('delugeInFlight', () {
+    InFlightReading? read(DelugeTorrent torrent) =>
+        delugeInFlight(torrent, now: _now);
+
+    test('moving, waiting its turn, or held', () {
+      expect(
+        read(_deluge('Downloading', rate: 10)),
+        const InFlightReading.moving(),
+      );
+      for (final state in ['Checking', 'Allocating', 'Moving']) {
+        expect(
+          read(_deluge(state)),
+          const InFlightReading.moving(),
+          reason: state,
+        );
+      }
+      expect(read(_deluge('Queued')), const InFlightReading.queued());
+      expect(read(_deluge('Paused')), const InFlightReading.held());
+    });
+
+    test('a finished torrent is not in flight, waiting to seed '
+        'included', () {
+      for (final state in ['Seeding', 'Queued', 'Paused', 'Checking']) {
+        expect(read(_deluge(state, remaining: 0)), isNull, reason: state);
+      }
+    });
+
+    test('an error is a fault on any torrent, in Deluge\'s words', () {
+      for (final remaining in [0, 1024]) {
+        expect(
+          read(
+            _deluge('Error', remaining: remaining, message: 'No space left'),
+          ),
+          const InFlightReading.fault(
+            InFlightFault.failed,
+            reason: 'No space left',
+          ),
+        );
+      }
+    });
+
+    test('a stall is thirty minutes with nothing, and agrees with the '
+        'torrent\'s own word', () {
+      final slow = _deluge('Downloading', sinceDownload: 29 * 60);
+      final stuck = _deluge('Downloading', sinceDownload: 30 * 60);
+      expect(read(slow), const InFlightReading.moving());
+      expect(slow.isStalled, isFalse);
+      expect(read(stuck)?.fault, InFlightFault.stalled);
+      expect(stuck.isStalled, isTrue);
+      // Started two minutes ago, after a week stopped.
+      expect(
+        read(_deluge('Downloading', sinceDownload: 7 * 86400, active: 120)),
+        const InFlightReading.moving(),
+      );
+    });
+  });
+
   group('transmissionInFlight', () {
     test('a downloading or verifying torrent is a transfer', () {
       // Download wait (3) is not here: it is in line, and not moving.

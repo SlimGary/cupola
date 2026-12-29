@@ -595,6 +595,23 @@ const _allowed = <({String file, String literal, String reason})>[
     reason: 'a debug-only diagnostic screen, not product copy',
   ),
   (
+    file: 'lib/features/deluge/presentation/deluge_screen.dart',
+    literal: 'reannounce',
+    reason:
+        'the menu item\'s value, a code key its switch matches; the item '
+        'reads "Look for peers again"',
+  ),
+  (
+    file: 'lib/features/deluge/data/deluge_client.dart',
+    literal: 'web.connected',
+    reason: "a method name of Deluge's Web UI, sent and never shown",
+  ),
+  (
+    file: 'lib/features/deluge/domain/models/deluge_models.dart',
+    literal: 'Paused',
+    reason: "Deluge's own `state` on the wire; the label beside it is Stopped",
+  ),
+  (
     file: 'lib/features/transmission/presentation/transmission_screen.dart',
     literal: 'reannounce',
     reason:

@@ -36,6 +36,7 @@ import 'package:cupola/features/settings/domain/unread_secret.dart'
 import 'package:cupola/features/settings/domain/settings_model.dart';
 import 'package:cupola/features/tracearr/data/tracearr_client.dart';
 import 'package:cupola/features/transmission/data/transmission_client.dart';
+import 'package:cupola/features/deluge/data/deluge_client.dart';
 import 'package:cupola/features/truenas/data/truenas_ws_client.dart';
 import 'package:cupola/features/unraid/data/unraid_client.dart';
 
@@ -399,6 +400,24 @@ Future<ServiceDiagnosis> diagnoseCredentials(
 
   if (urlTrimmed.isEmpty || apiKey.trim().isEmpty) {
     return const ServiceDiagnosis.notConfigured();
+  }
+
+  if (service == ServiceKey.deluge) {
+    final client = DelugeClient(
+      url: urlTrimmed,
+      // As typed: a space at either end of a password is part of it.
+      password: apiKey,
+      certFingerprint: pin,
+      accessHeaders: accessHeaders,
+    );
+    // The daemon's version, which takes the password accepted and a daemon
+    // behind the Web UI: up to five round trips on a Web UI that was just
+    // restarted, sign-in, version, and the connection it has to make first.
+    return _probe(
+      client.testConnection,
+      timeout: const Duration(seconds: 12),
+      close: client.close,
+    );
   }
 
   if (service == ServiceKey.seerr) {
@@ -1140,8 +1159,7 @@ String connectionFailureMessage(
       // was refused, so this says where the right one comes from.
       return service.usesApiKey
           ? '${service.title} answered, and does not accept this '
-                '${service.credentialLabel}. Copy it again from '
-                "${service.title}'s own settings."
+                '${service.credentialPhrase}. ${service == ServiceKey.deluge ? 'It is the one its Web UI asks for.' : "Copy it again from ${service.title}'s own settings."}'
           : '${service.title} answered, and does not accept this username and '
                 'password.';
     case ServiceFailureReason.sessionEnded:
@@ -1152,7 +1170,7 @@ String connectionFailureMessage(
           'only on your home Wi-Fi.';
     case ServiceFailureReason.secretUnread:
       return "${secureStoreName()} didn't hand over the saved "
-          '${service.credentialLabel}. Paste it again.';
+          '${service.credentialPhrase}. Paste it again.';
     case ServiceFailureReason.csrfRefused:
       return '${service.title} refused the security token it had just handed '
           'out. Nothing changed. Retry in a moment.';
@@ -1180,7 +1198,7 @@ String connectionFailureMessage(
           'another app on this port, is the usual cause.';
     case ServiceFailureReason.insecureTransport:
       return 'The address starts with http://, so Cupola did not send the '
-          '${service.credentialLabel} over it. Change it to https://.';
+          '${service.credentialPhrase} over it. Change it to https://.';
     case ServiceFailureReason.localNetworkBlocked:
       // Names the device, not the server, and never mentions the address: the
       // request never left this phone, so everything in the form is still

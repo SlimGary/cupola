@@ -40,13 +40,14 @@ void main() {
   });
 
   group('the inventory table', () {
-    test('P1 is the full household: twelve connections, six not set up', () {
+    test('P1 is the full household: twelve connections, seven not set up', () {
       final p1 = Profiles.p1;
       expect(p1.connections, hasLength(12));
       for (final service in const [
         ServiceKey.plex,
         ServiceKey.readarr,
         ServiceKey.transmission,
+        ServiceKey.deluge,
         ServiceKey.nzbget,
         ServiceKey.unraid,
         ServiceKey.nginxProxyManager,
